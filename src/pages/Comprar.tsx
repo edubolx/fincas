@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useDatos } from '../lib/store';
 import { leerNumero, pesos } from '../lib/format';
-import { Aviso, CabeceraForm, CampoFecha, CampoNumero, Contador } from '../components/ui';
+import { Aviso, CabeceraForm, CampoFecha, CampoKilos, CampoNumero, Contador, kilosTotales, type ModoKilos } from '../components/ui';
 import { movVacio, useGuardar } from './formulario';
 
 export default function Comprar() {
@@ -10,17 +10,18 @@ export default function Comprar() {
   const [vendedor, setVendedor] = useState('');
   const [sel, setSel] = useState<Record<string, number>>({});
   const [kilos, setKilos] = useState('');
+  const [modoKilos, setModoKilos] = useState<ModoKilos>('prom');
   const [precio, setPrecio] = useState('');
   const [flete, setFlete] = useState('');
   const [comision, setComision] = useState('');
   const { error, guardando, guardar, limpiar } = useGuardar();
 
   const total = Object.values(sel).reduce((s, n) => s + n, 0);
-  const kg = leerNumero(kilos), pr = leerNumero(precio);
+  const kg = kilosTotales(modoKilos, kilos, total), pr = leerNumero(precio);
   const costo = kg * pr + leerNumero(flete) + leerNumero(comision);
 
   const enviar = () => {
-    const falta = total === 0 ? 'Elija a qué rotaciones entran los animales.' : !kg ? 'Escriba los kilos de báscula.' : !pr ? 'Escriba el precio por kilo.' : null;
+    const falta = total === 0 ? 'Elija a qué rotaciones entran los animales.' : !kg ? 'Escriba los kilos.' : !pr ? 'Escriba el precio por kilo.' : null;
     guardar({
       ...movVacio(fecha), tipo: 'compra', contraparte: vendedor.trim() || null,
       kilos_total: kg, precio_kg: pr, flete: leerNumero(flete), comision: leerNumero(comision),
@@ -63,7 +64,7 @@ export default function Comprar() {
             <div className="grid2">
               <CampoFecha valor={fecha} cambiar={setFecha} />
               <label className="campo">Vendedor<input value={vendedor} placeholder="Nombre" onChange={(e) => setVendedor(e.target.value)} /></label>
-              <CampoNumero etiqueta="Kilos en báscula" valor={kilos} cambiar={setKilos} placeholder="0" />
+              <CampoKilos modo={modoKilos} cambiarModo={setModoKilos} valor={kilos} cambiar={setKilos} cabezas={total} />
               <CampoNumero etiqueta="Precio por kilo" valor={precio} cambiar={setPrecio} placeholder="$0" />
               <CampoNumero etiqueta="Flete" valor={flete} cambiar={setFlete} placeholder="$0" />
               <CampoNumero etiqueta="Comisión" valor={comision} cambiar={setComision} placeholder="$0" />

@@ -81,6 +81,41 @@ export function CampoNumero({ etiqueta, valor, cambiar, placeholder }: { etiquet
   );
 }
 
+/** kilos: se pueden escribir como promedio por cabeza o como total de báscula */
+export type ModoKilos = 'prom' | 'total';
+export function kilosTotales(modo: ModoKilos, valor: string, cabezas: number) {
+  const v = leerNumero(valor);
+  return modo === 'prom' ? v * cabezas : v;
+}
+export function CampoKilos({ modo, cambiarModo, valor, cambiar, cabezas }: {
+  modo: ModoKilos; cambiarModo: (m: ModoKilos) => void; valor: string; cambiar: (s: string) => void; cabezas: number;
+}) {
+  const v = leerNumero(valor);
+  const total = modo === 'prom' ? v * cabezas : v;
+  const prom = cabezas > 0 ? total / cabezas : 0;
+  const raro = v > 0 && cabezas > 0 && (prom < 60 || prom > 900);
+  return (
+    <div className="campo" style={{ gridColumn: '1 / -1' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <span>Kilos</span>
+        <div className="periodos" role="group" aria-label="Cómo escribir los kilos" style={{ padding: 3 }}>
+          <button type="button" className={modo === 'prom' ? 'activo' : ''} aria-pressed={modo === 'prom'} style={{ minHeight: 38, fontSize: 15 }} onClick={() => cambiarModo('prom')}>Por cabeza</button>
+          <button type="button" className={modo === 'total' ? 'activo' : ''} aria-pressed={modo === 'total'} style={{ minHeight: 38, fontSize: 15 }} onClick={() => cambiarModo('total')}>Total</button>
+        </div>
+      </div>
+      <input inputMode="decimal" value={valor} placeholder={modo === 'prom' ? 'kg por cabeza' : 'kg de todos'} aria-label={modo === 'prom' ? 'Kilos promedio por cabeza' : 'Kilos totales'} onChange={(e) => cambiar(e.target.value)} />
+      {v > 0 && cabezas > 0 && (
+        <span style={{ fontSize: 15, color: raro ? 'var(--rojo)' : 'var(--suave)', fontWeight: raro ? 600 : 400 }}>
+          {modo === 'prom'
+            ? `Total: ${Math.round(total).toLocaleString('es-CO')} kg`
+            : `Promedio: ${Math.round(prom).toLocaleString('es-CO')} kg por cabeza`}
+          {raro ? ` · revise: ${Math.round(prom)} kg por cabeza no parece correcto` : ''}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function CampoFecha({ valor, cambiar, etiqueta = 'Fecha' }: { valor: string; cambiar: (s: string) => void; etiqueta?: string }) {
   return (
     <label className="campo">{etiqueta}

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useDatos } from '../lib/store';
-import { leerNumero } from '../lib/format';
-import { Aviso, CabeceraForm, CampoFecha, CampoNumero, Contador, ElegirRotacion } from '../components/ui';
+import { Aviso, CabeceraForm, CampoFecha, CampoKilos, Contador, ElegirRotacion, kilosTotales, type ModoKilos } from '../components/ui';
 import { movVacio, useGuardar } from './formulario';
 
 export default function Pesar() {
@@ -10,13 +9,14 @@ export default function Pesar() {
   const [rot, setRot] = useState<string | null>(null);
   const [cab, setCab] = useState(0);
   const [kilos, setKilos] = useState('');
+  const [modoKilos, setModoKilos] = useState<ModoKilos>('prom');
   const { error, guardando, guardar, limpiar } = useGuardar();
   const e = rot ? estadoHoy.get(rot) : undefined;
-  const kg = leerNumero(kilos);
+  const kg = kilosTotales(modoKilos, kilos, cab);
   const prom = cab > 0 && kg > 0 ? kg / cab : 0;
 
   const enviar = () => {
-    const falta = !rot ? 'Elija la rotación que pesó.' : !cab ? 'Indique cuántos animales pesó.' : !kg ? 'Escriba los kilos totales.' : null;
+    const falta = !rot ? 'Elija la rotación que pesó.' : !cab ? 'Indique cuántos animales pesó.' : !kg ? 'Escriba los kilos.' : null;
     guardar({ ...movVacio(fecha), tipo: 'pesaje', lineas: [{ rotacion_origen_id: rot, rotacion_destino_id: null, cabezas: cab, peso_promedio: Math.round(prom * 10) / 10 }] },
       `Pesaje guardado: ${Math.round(prom)} kg promedio.`, falta);
   };
@@ -34,7 +34,7 @@ export default function Pesar() {
             <Contador valor={cab} max={e?.cabezas} etiqueta="Animales pesados" cambiar={setCab} />
           </div>
           <div className="grid2">
-            <CampoNumero etiqueta="Kilos totales" valor={kilos} cambiar={setKilos} placeholder="0" />
+            <CampoKilos modo={modoKilos} cambiarModo={setModoKilos} valor={kilos} cambiar={setKilos} cabezas={cab} />
             <CampoFecha valor={fecha} cambiar={setFecha} />
           </div>
           <p className="nota">Si pesó solo algunos, el promedio se usa para toda la rotación.</p>
